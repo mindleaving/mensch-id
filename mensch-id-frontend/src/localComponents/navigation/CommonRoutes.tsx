@@ -16,6 +16,8 @@ export const CommonRoutes = () => {
         { path: '/terms-of-service', element: <TermsOfServicePage /> },
         { path: '/about', element: <AboutPage /> },
         { path: '/events', element: <EventsPage /> },
+        { path: '/impressum', element: <ContactPage /> },
+        { path: '/imprint', element: <ContactPage /> },
         { path: '/contact', element: <ContactPage /> },
         { path: '/verify-service-email', element: <VerifyExternalServiceEmailPage /> },
         { path: '/register-service', element: <RegisterExternalServicePage /> },

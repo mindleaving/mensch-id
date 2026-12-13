@@ -32,6 +32,7 @@ _ReSharper*/
 #Nuget packages folder
 packages/
 *.zip
+*.tar.gz
 /mensch-id-frontend/public/docs/*
 /mensch-id-frontend/public/font-awesome-4.7.0
 certs/oidc-signing-key.pem

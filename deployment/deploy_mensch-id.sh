@@ -1,16 +1,23 @@
 #!/bin/bash
+set -e
 
-unzip -q Mensch.Id.API.zip
-sudo cp /var/www/Mensch.Id.API/appsettings.json /var/www/Mensch.Id.API/appsettings.json.bak
-sudo cp -R publish/* /var/www/Mensch.Id.API/
-sudo cp /var/www/Mensch.Id.API/appsettings.json.bak /var/www/Mensch.Id.API/appsettings.json
+tar -xzf Mensch.Id.API.tar.gz
+sudo cp /var/www/test/mensch-id/api/appsettings.json /var/www/test/mensch-id-appsettings.json.bak
+sudo cp /var/www/test/mensch-id/frontend/events.json /var/www/test/mensch-id-events.json.bak
+sudo rm -rf /var/www/test/mensch-id/api
+sudo rm -rf /var/www/test/mensch-id/frontend
+sudo cp -R publish /var/www/test/mensch-id/api
+sudo cp /var/www/test/mensch-id-appsettings.json.bak /var/www/test/mensch-id/api/appsettings.json
 sudo rm -rf publish
 
-unzip -q Mensch.Id.Frontend.zip
-sudo cp -R build/. /var/www/Mensch.Id.Frontend/
-sudo rm -rf build
-rm -rf Mensch.Id*.zip
-sudo chmod 777 -R /var/www/Mensch.Id*
-sudo systemctl restart mensch-id-api.service
+
+tar -xzf Mensch.Id.Frontend.tar.gz
+sudo cp -R dist /var/www/test/mensch-id/frontend
+sudo cp /var/www/test/mensch-id-events.json.bak /var/www/test/mensch-id/frontend/events.json
+sudo rm -rf dist
+mv Mensch.Id*.tar.gz deployment-backups/
+sudo chown www-data -R /var/www/test/mensch-id
+sudo chmod 555 -R /var/www/test/mensch-id
+sudo systemctl restart mensch-id-api-test.service
 
 

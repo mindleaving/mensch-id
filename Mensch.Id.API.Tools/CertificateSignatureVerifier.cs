@@ -24,7 +24,7 @@ namespace Mensch.Id.API.Tools
 
             // ### END EDIT ####
 
-            var profile = new AssignerControlledProfile(MenschId, null, DateTime.UtcNow, OwnershipSecret.Replace(" ",""));
+            var profile = new AssignerControlledProfile(Models.MenschId.Parse(MenschId), null, DateTime.UtcNow, Models.OwnershipSecret.Parse(OwnershipSecret.Replace(" ", "")));
             var settings = new OptionsWrapper<CertificateSettings>(
                 new CertificateSettings
                 {
