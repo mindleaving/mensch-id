@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sleep infinity
+    volumes:
+      - /home/jan/git/mensch-id:/workspaces/mensch-id:cached
+      - /home/jan/development/data:/data
+      - /home/jan/development/dotnet/user-secrets/shehrd:/home/vscode/.microsoft/usersecrets
+      - /home/jan/development/claude:/home/vscode/.claude
+    network_mode: service:mongodb
+    depends_on:
+      - mongodb
+
+  mongodb:
+    image: mongo:8.0
+    restart: unless-stopped
+    # /home/jan/development/mongodb on the host is mounted at /data, as mongod.conf expects.
+    command: ["mongod", "--config", "/data/mongod.conf"]
+    volumes:
+      - /home/jan/development/mongodb/mongod.conf:/data/mongod.conf:ro
+      - /home/jan/development/mongodb/auth-keyfile.bin:/data/auth-keyfile.bin:ro
+      - /home/jan/development/mongodb/db:/data/db
+      - /home/jan/development/mongodb/log:/data/log

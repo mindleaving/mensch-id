@@ -1,3 +1,5 @@
+import { QueryParameters } from "../../sharedCommonComponents/types/frontendTypes";
+
 export const AnyStatusOption = '';
 
 export const buildFilterQueryParameters = (searchText: string, status: string): QueryParameters => {

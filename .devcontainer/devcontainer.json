@@ -1,0 +1,29 @@
+{
+	"name": "C# (.NET)",
+	"dockerComposeFile": "docker-compose.yml",
+	"service": "app",
+	"workspaceFolder": "/workspaces/mensch-id",
+	"shutdownAction": "stopCompose",
+	"features": {
+		"ghcr.io/devcontainers/features/node:1": {
+			"version": "lts"
+		},
+		"ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+	},
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"-ms-dotnettools.csdevkit",
+				"-ms-dotnettools.csharp",
+				"-ms-dotnettools.vscode-dotnet-runtime"
+			]
+		}
+	},
+	"containerEnv": {
+		"CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+	},
+	"postCreateCommand": {
+		"directories": "sudo chown vscode:vscode /home/vscode/.claude && sudo mkdir -p /data/dev/mensch-id && sudo chown -R vscode:vscode /data/dev",
+		"mongodbCredential": "umask 077 && dotnet user-secrets list --project /workspaces/mensch-id/MenschId.API | sed -n 's/^MongoDB:Password = //p' | tr -d '\\n' > /home/vscode/mongodb-dev-credential.txt"
+	}
+}
