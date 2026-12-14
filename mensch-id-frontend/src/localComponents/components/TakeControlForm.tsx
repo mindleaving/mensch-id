@@ -5,6 +5,7 @@ import { AsyncButton } from '../../sharedCommonComponents/components/AsyncButton
 import { resolveText } from '../../sharedCommonComponents/helpers/Globalizer';
 import { sendPostRequest } from '../../sharedCommonComponents/helpers/StoringHelpers';
 import { isMenschId } from '../helpers/MenschIdHelpers';
+import { MenschIdFormControl } from './MenschIdFormControl';
 import { formatOwnershipSecret, removeInvalidCharactersFromOwnershipSecret } from '../helpers/OwnershipSecretFormatter';
 import { Models } from '../types/models';
 
@@ -40,9 +41,9 @@ export const TakeControlForm = (props: TakeControlFormProps) => {
         <Form onSubmit={takeControl}>
             <FormGroup>
                 <FormLabel>{resolveText("Person_ID")}</FormLabel>
-                <FormControl
+                <MenschIdFormControl
                     value={id}
-                    onChange={(e:any) => setId(e.target.value.toUpperCase().trim())}
+                    onChange={setId}
                     size='lg'
                 />
             </FormGroup>

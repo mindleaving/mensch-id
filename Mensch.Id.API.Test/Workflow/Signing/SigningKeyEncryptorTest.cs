@@ -1,6 +1,7 @@
 using System;
 using System.Security.Cryptography;
 using Mensch.Id.API.Test.TestInfrastructure;
+using Mensch.Id.API.Workflow.Signing;
 using NUnit.Framework;
 
 namespace Mensch.Id.API.Test.Workflow.Signing;
@@ -63,6 +64,23 @@ public class SigningKeyEncryptorTest
         Assert.That(
             () => otherEncryptor.Decrypt(encryptedPrivateKey, keyId, PersonId),
             Throws.InstanceOf<CryptographicException>());
+    }
+
+    [Test]
+    [TestCase(SigningTestHelpers.EncryptionKeyBase64, true)]
+    [TestCase(" " + SigningTestHelpers.EncryptionKeyBase64 + " ", true)]
+    [TestCase("", false)]
+    [TestCase(null, false)]
+    [TestCase("c2hvcnQ=", false)]
+    [TestCase("not base64!", false)]
+    [TestCase("Zm9yLXRlc3RzLW9ubHktMzItYnl0ZXMtbG9uZy1rZXktdG9vLWxvbmc=", false)]
+    public void EncryptionKeyIsValidatedForFormatAndLength(
+        string encryptionKey,
+        bool expected)
+    {
+        var actual = SigningKeyEncryptor.IsValidEncryptionKey(encryptionKey);
+
+        Assert.That(actual, Is.EqualTo(expected));
     }
 
     [Test]

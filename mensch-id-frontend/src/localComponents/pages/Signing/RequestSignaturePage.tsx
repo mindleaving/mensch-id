@@ -1,11 +1,14 @@
 import { FormEvent, useContext, useState } from 'react';
 import { Alert, Button, Card, Form, FormControl, FormGroup, FormLabel, FormText } from 'react-bootstrap';
 import { AsyncButton } from '../../../sharedCommonComponents/components/AsyncButton';
+import { Center } from '../../../sharedCommonComponents/components/Center';
 import { FileUpload } from '../../../sharedCommonComponents/components/FormControls/FileUpload';
 import { showErrorAlert } from '../../../sharedCommonComponents/helpers/AlertHelpers';
 import { resolveText } from '../../../sharedCommonComponents/helpers/Globalizer';
+import { MenschIdFormControl } from '../../components/MenschIdFormControl';
 import { SignatureRequestSenderCard } from '../../components/Signing/SignatureRequestSenderCard';
 import UserContext from '../../contexts/UserContext';
+import { isMenschId } from '../../helpers/MenschIdHelpers';
 import { formatDataSize, MaxSignatureDataSize, postMultipartForm } from '../../helpers/SignatureRequestHelpers';
 import { UserType } from '../../types/enums';
 import { Models } from '../../types/models';
@@ -24,7 +27,7 @@ export const RequestSignaturePage = (props: RequestSignaturePageProps) => {
     const [ mimeType, setMimeType ] = useState<string>('');
     const [ isSubmitting, setIsSubmitting ] = useState<boolean>(false);
     const [ creationResponse, setCreationResponse ] = useState<Models.Signing.SignatureRequestCreationResponse>();
-    const isMenschIdValid = /^[0-9]{8}-[A-Z0-9]{5}$/.test(menschId);
+    const isMenschIdValid = isMenschId(menschId);
 
     const selectFile = (selectedFile: File | undefined) => {
         setFile(selectedFile);
@@ -84,12 +87,10 @@ export const RequestSignaturePage = (props: RequestSignaturePageProps) => {
                     <Form onSubmit={submit}>
                         <FormGroup className='mb-3'>
                             <FormLabel>웃ID</FormLabel>
-                            <FormControl
+                            <MenschIdFormControl
                                 required
                                 value={menschId}
-                                onChange={e => setMenschId(e.target.value.toUpperCase())}
-                                pattern="[0-9]{8}-[A-Z0-9]{5}"
-                                placeholder={resolveText("MenschIDFormatPlaceholder")}
+                                onChange={setMenschId}
                             />
                         </FormGroup>
                         <FormGroup className='mb-3'>
@@ -148,14 +149,16 @@ export const RequestSignaturePage = (props: RequestSignaturePageProps) => {
                             </FormGroup>
                         </>
                         : null}
-                        <AsyncButton
-                            type='submit'
-                            size='lg'
-                            activeText={resolveText("Submit")}
-                            executingText={resolveText("Submitting...")}
-                            disabled={!isMenschIdValid || !file || !description.trim()}
-                            isExecuting={isSubmitting}
-                        />
+                        <Center className='mt-3'>
+                            <AsyncButton
+                                type='submit'
+                                size='lg'
+                                activeText={resolveText("Submit")}
+                                executingText={resolveText("Submitting...")}
+                                disabled={!isMenschIdValid || !file || !description.trim()}
+                                isExecuting={isSubmitting}
+                            />
+                        </Center>
                     </Form>
                 </Card.Body>
             </Card>

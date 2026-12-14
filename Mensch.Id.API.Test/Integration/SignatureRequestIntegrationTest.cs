@@ -77,8 +77,12 @@ public class SignatureRequestIntegrationTest
         var signingKey = await GetJson<PublicSigningKeyViewModel>(anonymousClient, $"api/signingKeys/{token.Kid}");
         Assert.That(signingKey.PersonId, Is.EqualTo(MenschId));
         Assert.That(signingKey.Algorithm, Is.EqualTo("ES512"));
-        var personKeys = await GetJson<PublicSigningKeyViewModel[]>(anonymousClient, $"api/id/{MenschId}/signingKeys");
+        var personKeys = await GetJson<PublicSigningKeyViewModel[]>(anonymousClient, $"api/persons/{MenschId}/signingKeys");
         Assert.That(personKeys.Select(x => x.KeyId), Is.EqualTo(new[] { signingKey.KeyId }));
+        var currentKey = await GetJson<PublicSigningKeyViewModel>(anonymousClient, $"api/persons/{MenschId}/signingKeys/current");
+        Assert.That(currentKey.KeyId, Is.EqualTo(signingKey.KeyId));
+        var otherPersonKeyResponse = await anonymousClient.GetAsync($"api/persons/{OtherMenschId}/signingKeys/current");
+        Assert.That(otherPersonKeyResponse.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
 
         var verificationResult = await Verify(Data, result.SignatureToken);
         Assert.That(verificationResult.Status, Is.EqualTo(SignatureVerificationStatus.Valid));
@@ -178,6 +182,11 @@ public class SignatureRequestIntegrationTest
         var result = await GetJson<SignatureRequestResult>(anonymousClient, $"api/signatureRequests/{creationResponse.ChallengeId}/result");
         Assert.That(result.Status, Is.EqualTo(ServiceChallengeResultStatus.Pending));
         Assert.That(DataFileExists(creationResponse.ChallengeId), Is.False);
+        await using var scope = factory.Services.CreateAsyncScope();
+        var requestStore = scope.ServiceProvider.GetRequiredService<ISignatureRequestStore>();
+        var storedRequest = await requestStore.GetByIdAsync(creationResponse.ChallengeId);
+        Assert.That(storedRequest.Sha512, Is.Null);
+        Assert.That(storedRequest.IsDataStored, Is.False);
     }
 
     [Test]

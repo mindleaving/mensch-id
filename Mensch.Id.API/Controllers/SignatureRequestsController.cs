@@ -88,12 +88,13 @@ public class SignatureRequestsController : ControllerBase
         var pendingRequestCount = await CountPendingRequests(normalizedMenschId, now);
         if (pendingRequestCount >= MaxPendingRequestsPerPerson)
             return StatusCode((int)HttpStatusCode.TooManyRequests, "Too many pending signature requests for this mensch.ID");
-        string sha512;
-        await using (var hashingStream = file.OpenReadStream())
+        var personExists = await personStore.ExistsAsync(normalizedMenschId);
+        string sha512 = null;
+        if (personExists)
         {
+            await using var hashingStream = file.OpenReadStream();
             sha512 = await HashingHelpers.ComputeSha512Hex(hashingStream);
         }
-        var personExists = await personStore.ExistsAsync(normalizedMenschId);
         var request = SignatureRequestFactory.Create(
             normalizedMenschId,
             submitterName,

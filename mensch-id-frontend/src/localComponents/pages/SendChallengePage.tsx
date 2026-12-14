@@ -4,6 +4,8 @@ import { AsyncButton } from '../../sharedCommonComponents/components/AsyncButton
 import { resolveText } from '../../sharedCommonComponents/helpers/Globalizer';
 import { sendPostRequest } from '../../sharedCommonComponents/helpers/StoringHelpers';
 import { ChallengeSenderCard } from '../components/ChallengeSenderCard';
+import { MenschIdFormControl } from '../components/MenschIdFormControl';
+import { isMenschId } from '../helpers/MenschIdHelpers';
 import { Models } from '../types/models';
 
 interface SendChallengePageProps {}
@@ -52,11 +54,10 @@ export const SendChallengePage = (props: SendChallengePageProps) => {
                 <Form onSubmit={sendChallenge}>
                     <FormGroup>
                         <FormLabel>웃ID</FormLabel>
-                        <FormControl required
+                        <MenschIdFormControl
+                            required
                             value={menschId}
-                            onChange={(e:any) => setMenschId(e.target.value.toUpperCase())}
-                            pattern="[0-9]{8}-[A-Z0-9]{5}"
-                            placeholder={resolveText("MenschIDFormatPlaceholder")}
+                            onChange={setMenschId}
                             size="lg"
                         />
                     </FormGroup>
@@ -82,7 +83,7 @@ export const SendChallengePage = (props: SendChallengePageProps) => {
                                 size='lg'
                                 activeText={resolveText("Submit")}
                                 executingText={resolveText("Submitting...")}
-                                disabled={!/[0-9]{8}-[A-Z0-9]{5}/.test(menschId)}
+                                disabled={!isMenschId(menschId)}
                                 isExecuting={isSending}
                             />
                         </Col>

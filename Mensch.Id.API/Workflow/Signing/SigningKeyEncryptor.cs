@@ -22,6 +22,7 @@ public class EncryptedPrivateKey
 public class SigningKeyEncryptor
 {
     public const int EncryptionKeyLength = 32;
+    public const string KeyGenerationCommand = "openssl rand -base64 32";
     private readonly IOptions<SigningKeySettings> settings;
 
     public SigningKeyEncryptor(IOptions<SigningKeySettings> settings)
@@ -72,15 +73,27 @@ public class SigningKeyEncryptor
         return privateKey;
     }
 
+    public static bool IsValidEncryptionKey(string encodedKey)
+    {
+        if (string.IsNullOrWhiteSpace(encodedKey))
+            return false;
+        var buffer = new byte[EncryptionKeyLength + 1];
+        var isDecoded = Convert.TryFromBase64String(encodedKey.Trim(), buffer, out var bytesWritten);
+        return isDecoded && bytesWritten == EncryptionKeyLength;
+    }
+
+    public static string BuildInvalidKeyMessage()
+    {
+        return $"{SigningKeySettings.AppSettingsSectionName}:{nameof(SigningKeySettings.PrivateKeyEncryptionKey)} must be a base64-encoded "
+               + $"{EncryptionKeyLength}-byte key. Generate one with '{KeyGenerationCommand}'.";
+    }
+
     private byte[] GetEncryptionKey()
     {
         var encodedKey = settings.Value.PrivateKeyEncryptionKey;
-        if (string.IsNullOrWhiteSpace(encodedKey))
-            throw new InvalidOperationException($"{SigningKeySettings.AppSettingsSectionName}:{nameof(SigningKeySettings.PrivateKeyEncryptionKey)} is not configured");
-        var encryptionKey = Convert.FromBase64String(encodedKey);
-        if (encryptionKey.Length != EncryptionKeyLength)
-            throw new InvalidOperationException($"The signing key encryption key must be {EncryptionKeyLength} bytes long");
-        return encryptionKey;
+        if (!IsValidEncryptionKey(encodedKey))
+            throw new InvalidOperationException(BuildInvalidKeyMessage());
+        return Convert.FromBase64String(encodedKey.Trim());
     }
 
     private static byte[] BuildAssociatedData(

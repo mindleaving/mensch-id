@@ -24,7 +24,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "applicationUrl": "",
-      "dotnetRunMessages": "true"
+      "dotnetRunMessages": true
     }
   }
 }

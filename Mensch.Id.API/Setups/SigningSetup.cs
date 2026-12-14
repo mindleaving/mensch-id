@@ -10,7 +10,12 @@ public class SigningSetup : ISetup
         IServiceCollection services,
         IConfiguration configuration)
     {
-        services.Configure<SigningKeySettings>(configuration.GetSection(SigningKeySettings.AppSettingsSectionName));
+        services.AddOptions<SigningKeySettings>()
+            .Bind(configuration.GetSection(SigningKeySettings.AppSettingsSectionName))
+            .Validate(
+                settings => SigningKeyEncryptor.IsValidEncryptionKey(settings.PrivateKeyEncryptionKey),
+                SigningKeyEncryptor.BuildInvalidKeyMessage())
+            .ValidateOnStart();
         services.AddSingleton<SigningKeyEncryptor>();
         services.AddScoped<SigningKeyProvider>();
         services.AddScoped<SignatureTokenIssuer>();

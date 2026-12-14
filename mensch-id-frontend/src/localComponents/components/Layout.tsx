@@ -7,6 +7,7 @@ import { AssignerMenu } from './Menus/AssignerMenu';
 import { RegularUserMenu } from './Menus/RegularUserMenu';
 import { ToastContainer } from 'react-toastify';
 import { CommonMenu } from './Menus/CommonMenu';
+import { ToolsMenu } from './Menus/ToolsMenu';
 import { LoadingAlert } from '../../sharedCommonComponents/components/LoadingAlert';
 import { AdminMenu } from './Menus/AdminMenu';
 import { sendPostRequest } from '../../sharedCommonComponents/helpers/StoringHelpers';
@@ -63,6 +64,7 @@ export const Layout = (props: PropsWithChildren<LayoutProps>) => {
                     <Navbar.Toggle />
                     <Navbar.Collapse>
                         {userMenu}
+                        <ToolsMenu />
                         <CommonMenu />
                         <Nav className='me-auto' />
                         {isLoggedIn

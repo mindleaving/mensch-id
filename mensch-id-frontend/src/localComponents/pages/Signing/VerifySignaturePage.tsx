@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Alert, Button, Card, Form, FormControl, FormGroup, FormLabel, FormText } from 'react-bootstrap';
 import { AsyncButton } from '../../../sharedCommonComponents/components/AsyncButton';
+import { Center } from '../../../sharedCommonComponents/components/Center';
 import { FileUpload } from '../../../sharedCommonComponents/components/FormControls/FileUpload';
 import { showErrorAlert } from '../../../sharedCommonComponents/helpers/AlertHelpers';
 import { resolveText } from '../../../sharedCommonComponents/helpers/Globalizer';
@@ -87,13 +88,15 @@ export const VerifySignaturePage = (props: VerifySignaturePageProps) => {
                             />
                             <FormText>{resolveText("VerifySignature_Signature_Description")}</FormText>
                         </FormGroup>
-                        <AsyncButton
-                            type='submit'
-                            activeText={resolveText("VerifySignature_Verify")}
-                            executingText={resolveText("VerifySignature_Verifying")}
-                            disabled={!file || !signature.trim()}
-                            isExecuting={isVerifying}
-                        />
+                        <Center className='mt-3'>
+                            <AsyncButton
+                                type='submit'
+                                activeText={resolveText("VerifySignature_Verify")}
+                                executingText={resolveText("VerifySignature_Verifying")}
+                                disabled={!file || !signature.trim()}
+                                isExecuting={isVerifying}
+                            />
+                        </Center>
                     </Form>
                 </Card.Body>
             </Card>

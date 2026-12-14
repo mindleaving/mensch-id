@@ -674,5 +674,6 @@
   "VerifySignature_SignedAt": "Unterschrieben am",
   "VerifySignature_Text": "Prüfe, ob eine Datei vom Eigentümer einer 웃ID unterschrieben wurde. Es wird nichts auf dem Server gespeichert.",
   "VerifySignature_Verify": "Prüfen",
-  "VerifySignature_Verifying": "Prüfe..."
+  "VerifySignature_Verifying": "Prüfe...",
+  "Menu_Tools": "Werkzeuge"
 }
