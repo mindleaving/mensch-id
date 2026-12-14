@@ -54,7 +54,9 @@ const config: ExpoConfig = {
         de: './locales/de.json'
     },
     plugins: [
+        './plugins/withSuppressLibraryWarnings',
         'expo-router',
+        'expo-status-bar',
         'expo-web-browser',
         'expo-secure-store',
         'expo-localization',
