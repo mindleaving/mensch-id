@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Mensch.Id.API.AccessControl;
 using Mensch.Id.API.Models;
 using Mensch.Id.API.Workflow.ViewModelBuilders;
-using Newtonsoft.Json;
+using System.Text.Json;
 using NUnit.Framework;
 
 namespace Mensch.Id.API.Test.Workflow;
@@ -57,7 +57,7 @@ public class LoginProviderViewModelBuilderTest
         var builder = new LoginProviderViewModelBuilder(registry);
 
         var viewModels = builder.BuildAll();
-        var json = JsonConvert.SerializeObject(viewModels);
+        var json = JsonSerializer.Serialize(viewModels);
 
         Assert.That(json, Does.Not.Contain(ClientSecret));
         Assert.That(json, Does.Not.Contain(ClientId));

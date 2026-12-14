@@ -10,8 +10,8 @@ using Mensch.Id.API.Models.AccessControl;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.WebUtilities;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Mensch.Id.API.Test.TestInfrastructure;
 
@@ -73,7 +73,7 @@ public class OidcFlowRunner
         string email)
     {
         var loginInformation = new LoginInformation(email, Password);
-        var json = JsonConvert.SerializeObject(loginInformation);
+        var json = JsonSerializer.Serialize(loginInformation);
         var content = new StringContent(json, Encoding.UTF8, "application/json");
         var response = await client.PostAsync("api/accounts/login", content);
         response.EnsureSuccessStatusCode();
@@ -111,11 +111,11 @@ public class OidcFlowRunner
             ["code_verifier"] = verifier
         });
         tokenResponse.EnsureSuccessStatusCode();
-        var json = JObject.Parse(await tokenResponse.Content.ReadAsStringAsync());
+        var json = JsonNode.Parse(await tokenResponse.Content.ReadAsStringAsync());
         return new OidcTokenSet
         {
-            AccessToken = json["access_token"]?.Value<string>(),
-            RefreshToken = json["refresh_token"]?.Value<string>()
+            AccessToken = json["access_token"]?.GetValue<string>(),
+            RefreshToken = json["refresh_token"]?.GetValue<string>()
         };
     }
 

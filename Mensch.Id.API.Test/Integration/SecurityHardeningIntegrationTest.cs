@@ -15,11 +15,12 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using Newtonsoft.Json;
+using System.Text.Json;
 using NUnit.Framework;
 
 namespace Mensch.Id.API.Test.Integration;
 
+[Category("IntegrationTest")]
 public class SecurityHardeningIntegrationTest
 {
     private const string Password = "Password123!";
@@ -53,7 +54,7 @@ public class SecurityHardeningIntegrationTest
         string email,
         string password)
     {
-        var json = JsonConvert.SerializeObject(new LoginInformation(email, password));
+        var json = JsonSerializer.Serialize(new LoginInformation(email, password));
         var content = new StringContent(json, Encoding.UTF8, "application/json");
         return await client.PostAsync("api/accounts/login", content);
     }

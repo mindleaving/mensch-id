@@ -1,17 +1,17 @@
 using System;
 using System.ComponentModel.DataAnnotations;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Mensch.Id.API.Models.ExternalServices;
 
 public class ExternalServiceCredentials
 {
     [Required]
-    [JsonProperty("client_id")]
+    [JsonPropertyName("client_id")]
     public Guid ClientId { get; set; }
 
     [Required]
     [MaxLength(200)]
-    [JsonProperty("client_secret")]
+    [JsonPropertyName("client_secret")]
     public string ClientSecret { get; set; }
 }

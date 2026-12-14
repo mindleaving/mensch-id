@@ -4,7 +4,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System;
-using Newtonsoft.Json;
+using System.Text.Json;
 
 namespace Mensch.Id.API.Workflow
 {
@@ -109,7 +109,7 @@ namespace Mensch.Id.API.Workflow
         private static byte[] SerializeClaims(
             List<Claim> claims)
         {
-            var json = JsonConvert.SerializeObject(claims, Formatting.None);
+            var json = JsonSerializer.Serialize(claims);
             var jsonBytes = Encoding.UTF8.GetBytes(json);
             return jsonBytes;
         }

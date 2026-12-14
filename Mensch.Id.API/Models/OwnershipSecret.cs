@@ -7,7 +7,7 @@ using Mensch.Id.API.Helpers;
 using Mensch.Id.API.Helpers.Converters;
 using Mensch.Id.API.Storage;
 using MongoDB.Bson.Serialization.Attributes;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Mensch.Id.API.Models;
 

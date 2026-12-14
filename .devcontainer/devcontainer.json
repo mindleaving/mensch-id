@@ -24,6 +24,6 @@
 	},
 	"postCreateCommand": {
 		"directories": "sudo chown vscode:vscode /home/vscode/.claude && sudo mkdir -p /data/dev/mensch-id && sudo chown -R vscode:vscode /data/dev",
-		"mongodbCredential": "umask 077 && dotnet user-secrets list --project /workspaces/mensch-id/MenschId.API | sed -n 's/^MongoDB:Password = //p' | tr -d '\\n' > /home/vscode/mongodb-dev-credential.txt"
+		"mongodbCredential": "umask 077 && dotnet user-secrets list --project /workspaces/mensch-id/Mensch.Id.API | sed -n 's/^MongoDB:Password = //p' | tr -d '\\n' > /home/vscode/mongodb-dev-credential.txt"
 	}
 }

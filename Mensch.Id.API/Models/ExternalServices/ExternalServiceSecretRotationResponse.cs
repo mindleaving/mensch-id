@@ -1,9 +1,9 @@
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Mensch.Id.API.Models.ExternalServices;
 
 public class ExternalServiceSecretRotationResponse
 {
-    [JsonProperty("client_secret")]
+    [JsonPropertyName("client_secret")]
     public string ClientSecret { get; set; }
 }

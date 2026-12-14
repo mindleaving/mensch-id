@@ -1,6 +1,6 @@
 using System;
 using MongoDB.Bson.Serialization.Attributes;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 using TypescriptGenerator.Attributes;
 
 namespace Mensch.Id.API.Models.ExternalServices;

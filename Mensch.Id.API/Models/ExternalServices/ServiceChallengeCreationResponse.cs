@@ -1,16 +1,16 @@
 using System;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Mensch.Id.API.Models.ExternalServices;
 
 public class ServiceChallengeCreationResponse
 {
-    [JsonProperty("challenge_id")]
+    [JsonPropertyName("challenge_id")]
     public string ChallengeId { get; set; }
 
-    [JsonProperty("expires_at")]
+    [JsonPropertyName("expires_at")]
     public DateTime ExpiresAt { get; set; }
 
-    [JsonProperty("app_link")]
+    [JsonPropertyName("app_link")]
     public string AppLink { get; set; }
 }

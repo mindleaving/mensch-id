@@ -12,12 +12,13 @@ using Mensch.Id.API.Models.AccessControl;
 using Mensch.Id.API.Test.TestInfrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using NUnit.Framework;
 
 namespace Mensch.Id.API.Test.Integration;
 
+[Category("IntegrationTest")]
 public class ApiIntegrationTest
 {
     private const string Password = "Password123!";
@@ -48,7 +49,7 @@ public class ApiIntegrationTest
 
     private static StringContent ToJsonContent(object body)
     {
-        var json = JsonConvert.SerializeObject(body);
+        var json = JsonSerializer.Serialize(body);
         return new StringContent(json, Encoding.UTF8, "application/json");
     }
 
@@ -93,8 +94,8 @@ public class ApiIntegrationTest
     {
         var candidateResponse = await assignerClient.GetAsync("api/assigner/candidate?birthDate=2000-01-01");
         candidateResponse.EnsureSuccessStatusCode();
-        var candidateJson = JObject.Parse(await candidateResponse.Content.ReadAsStringAsync());
-        var idCandidate = candidateJson["idCandidates"]![0]!.Value<string>();
+        var candidateJson = JsonNode.Parse(await candidateResponse.Content.ReadAsStringAsync());
+        var idCandidate = candidateJson["idCandidates"]![0]!.GetValue<string>();
         var claimResponse = await assignerClient.PostAsync($"api/assigner/claim/{idCandidate}", null);
         claimResponse.EnsureSuccessStatusCode();
         return idCandidate;
@@ -108,14 +109,14 @@ public class ApiIntegrationTest
         var response = await client.GetAsync("api/accounts/login-providers");
 
         var json = await response.Content.ReadAsStringAsync();
-        var providers = JArray.Parse(json);
+        var providers = JsonNode.Parse(json)!.AsArray();
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That(providers.Select(x => x["id"]!.Value<string>()), Is.EqualTo(new[]
+        Assert.That(providers.Select(x => x["id"]!.GetValue<string>()), Is.EqualTo(new[]
         {
             MenschIdWebApplicationFactory.TestProviderId,
             MenschIdWebApplicationFactory.SecondProviderId
         }));
-        Assert.That(providers[0]!["displayName"]!.Value<string>(), Is.EqualTo(MenschIdWebApplicationFactory.TestProviderDisplayName));
+        Assert.That(providers[0]!["displayName"]!.GetValue<string>(), Is.EqualTo(MenschIdWebApplicationFactory.TestProviderDisplayName));
         Assert.That(json, Does.Not.Contain(MenschIdWebApplicationFactory.TestProviderClientSecret));
         Assert.That(json, Does.Not.Contain(MenschIdWebApplicationFactory.TestProviderClientId));
         Assert.That(json, Does.Not.Contain("SecondClientSecretValue"));
@@ -358,23 +359,23 @@ public class ApiIntegrationTest
 
         var menschId = await CreateIdAsAssigner(assignerClient);
         var profileResponse = await assignerClient.GetAsync($"api/assigner/profiles/{menschId}");
-        var profileJson = JObject.Parse(await profileResponse.Content.ReadAsStringAsync());
-        var ownershipSecret = profileJson["ownershipSecret"]!.Value<string>();
+        var profileJson = JsonNode.Parse(await profileResponse.Content.ReadAsStringAsync());
+        var ownershipSecret = profileJson["ownershipSecret"]!.GetValue<string>();
         var wrongBody = new TakeControlBody { Id = new MenschId(menschId), OwnershipSecret = new OwnershipSecret(new string('A', ownershipSecret!.Length)) };
         var wrongSecretResponse = await userClient.PostAsync("api/profiles/take-control", ToJsonContent(wrongBody));
         var body = new TakeControlBody { Id = new MenschId(menschId), OwnershipSecret = new OwnershipSecret(ownershipSecret) };
         var takeControlResponse = await userClient.PostAsync("api/profiles/take-control", ToJsonContent(body));
         var meResponse = await userClient.GetAsync("api/profiles/me");
 
-        var meJson = JObject.Parse(await meResponse.Content.ReadAsStringAsync());
+        var meJson = JsonNode.Parse(await meResponse.Content.ReadAsStringAsync());
         var storedUser = (LocalAccount)await factory.AccountStore.GetByIdAsync(user.Id);
         Assert.That(wrongSecretResponse.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
         Assert.That(takeControlResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(storedUser.PersonId, Is.EqualTo(menschId));
         Assert.That(await factory.AssignerControlledProfileStore.ExistsAsync(new MenschId(menschId)), Is.False);
         Assert.That(meResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That(meJson["id"]!.Value<string>(), Is.EqualTo(menschId));
-        Assert.That(meJson["loginProviders"]!.Values<string>(), Is.EqualTo(new[] { "local" }));
+        Assert.That(meJson["id"]!.GetValue<string>(), Is.EqualTo(menschId));
+        Assert.That(meJson["loginProviders"]!.AsArray().Select(x => x!.GetValue<string>()), Is.EqualTo(new[] { "local" }));
     }
 
     [Test]

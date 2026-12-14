@@ -5,11 +5,12 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using Mensch.Id.API.Test.TestInfrastructure;
 using Mensch.Id.API.ViewModels;
-using Newtonsoft.Json;
+using System.Text.Json;
 using NUnit.Framework;
 
 namespace Mensch.Id.API.Test.Integration;
 
+[Category("IntegrationTest")]
 public class SessionsIntegrationTest
 {
     private const string Email = "user@example.org";
@@ -141,6 +142,6 @@ public class SessionsIntegrationTest
         var response = await client.GetAsync("api/sessions");
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<List<SessionViewModel>>(json);
+        return JsonSerializer.Deserialize<List<SessionViewModel>>(json, ApiJsonSerializerOptions.Default);
     }
 }

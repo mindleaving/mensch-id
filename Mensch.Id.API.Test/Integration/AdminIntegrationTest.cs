@@ -12,13 +12,14 @@ using Mensch.Id.API.Test.TestInfrastructure;
 using Mensch.Id.API.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using NUnit.Framework;
 using OpenIddict.Validation;
 
 namespace Mensch.Id.API.Test.Integration;
 
+[Category("IntegrationTest")]
 public class AdminIntegrationTest
 {
     private const string AdminUsername = "admin";
@@ -67,7 +68,7 @@ public class AdminIntegrationTest
         Assert.That(activation.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         var tokenResponse = await RequestServiceToken(registration);
         Assert.That(tokenResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK), await tokenResponse.Content.ReadAsStringAsync());
-        var accessToken = JObject.Parse(await tokenResponse.Content.ReadAsStringAsync())["access_token"]!.Value<string>();
+        var accessToken = JsonNode.Parse(await tokenResponse.Content.ReadAsStringAsync())["access_token"]!.GetValue<string>();
         Assert.That((await CreateChallenge(registration)).StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
         var deactivation = await admin.PostAsync($"api/externalServices/{registration.Id}/deactivate", null);
@@ -112,7 +113,7 @@ public class AdminIntegrationTest
         var rotationResponse = await client.PostAsync("api/externalServices/rotate-secret", CreateJsonContent(registration));
 
         Assert.That(rotationResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        var newSecret = JObject.Parse(await rotationResponse.Content.ReadAsStringAsync())["client_secret"]!.Value<string>();
+        var newSecret = JsonNode.Parse(await rotationResponse.Content.ReadAsStringAsync())["client_secret"]!.GetValue<string>();
         Assert.That((await RequestServiceToken(registration)).StatusCode, Is.Not.EqualTo(HttpStatusCode.OK));
         var rotatedRegistration = new ExternalServiceRegistrationResponse
         {
@@ -228,7 +229,7 @@ public class AdminIntegrationTest
         var response = await client.PostAsync("api/externalServices", CreateJsonContent(body));
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<ExternalServiceRegistrationResponse>(json);
+        return JsonSerializer.Deserialize<ExternalServiceRegistrationResponse>(json, ApiJsonSerializerOptions.Default);
     }
 
     private async Task VerifyServiceEmail(Guid serviceId)
@@ -272,7 +273,7 @@ public class AdminIntegrationTest
         var response = await admin.GetAsync($"api/externalServices?{query}");
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<List<ExternalService>>(json);
+        return JsonSerializer.Deserialize<List<ExternalService>>(json, ApiJsonSerializerOptions.Default);
     }
 
     private static async Task<List<AdminAssignerViewModel>> GetAssigners(
@@ -282,12 +283,12 @@ public class AdminIntegrationTest
         var response = await admin.GetAsync($"api/admin/assigners?{query}");
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<List<AdminAssignerViewModel>>(json);
+        return JsonSerializer.Deserialize<List<AdminAssignerViewModel>>(json, ApiJsonSerializerOptions.Default);
     }
 
     private static StringContent CreateJsonContent(object body)
     {
-        var json = JsonConvert.SerializeObject(body);
+        var json = JsonSerializer.Serialize(body);
         return new StringContent(json, Encoding.UTF8, "application/json");
     }
 }

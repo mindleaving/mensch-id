@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using Mensch.Id.API.Models;
 using NUnit.Framework;
-using JsonConvert = Newtonsoft.Json.JsonConvert;
-using JsonSerializationException = Newtonsoft.Json.JsonSerializationException;
+using System.Text.Json;
 
 namespace Mensch.Id.API.Test.Models;
 
@@ -67,8 +66,8 @@ public class MenschIdTest
     {
         var container = new MenschIdContainer { Id = new MenschId("20000101-ACDEF") };
 
-        var json = JsonConvert.SerializeObject(container);
-        var deserialized = JsonConvert.DeserializeObject<MenschIdContainer>(json);
+        var json = JsonSerializer.Serialize(container);
+        var deserialized = JsonSerializer.Deserialize<MenschIdContainer>(json);
 
         Assert.That(json, Is.EqualTo("{\"Id\":\"20000101-ACDEF\"}"));
         Assert.That(deserialized.Id, Is.EqualTo(container.Id));
@@ -77,7 +76,7 @@ public class MenschIdTest
     [Test]
     public void JsonNullDeserializesToNull()
     {
-        var deserialized = JsonConvert.DeserializeObject<MenschIdContainer>("{\"Id\":null}");
+        var deserialized = JsonSerializer.Deserialize<MenschIdContainer>("{\"Id\":null}");
 
         Assert.That(deserialized.Id, Is.Null);
     }
@@ -86,8 +85,8 @@ public class MenschIdTest
     public void JsonDeserializationRejectsInvalidValue()
     {
         Assert.That(
-            () => JsonConvert.DeserializeObject<MenschIdContainer>("{\"Id\":\"not-a-mensch-id\"}"),
-            Throws.InstanceOf<JsonSerializationException>());
+            () => JsonSerializer.Deserialize<MenschIdContainer>("{\"Id\":\"not-a-mensch-id\"}"),
+            Throws.InstanceOf<JsonException>());
     }
 
     [Test]

@@ -16,13 +16,14 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using NUnit.Framework;
 using OpenIddict.Validation;
 
 namespace Mensch.Id.API.Test.Integration;
 
+[Category("IntegrationTest")]
 public class OidcFlowIntegrationTest
 {
     private const string Password = "Password123!";
@@ -111,7 +112,7 @@ public class OidcFlowIntegrationTest
         string email)
     {
         var loginInformation = new LoginInformation(email, Password);
-        var json = JsonConvert.SerializeObject(loginInformation);
+        var json = JsonSerializer.Serialize(loginInformation);
         var content = new StringContent(json, Encoding.UTF8, "application/json");
         var response = await client.PostAsync("api/accounts/login", content);
         response.EnsureSuccessStatusCode();
@@ -127,12 +128,12 @@ public class OidcFlowIntegrationTest
 
     private static async Task<TokenSet> ReadTokens(HttpResponseMessage response)
     {
-        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        var json = JsonNode.Parse(await response.Content.ReadAsStringAsync());
         return new TokenSet
         {
-            AccessToken = json["access_token"]?.Value<string>(),
-            RefreshToken = json["refresh_token"]?.Value<string>(),
-            IdToken = json["id_token"]?.Value<string>()
+            AccessToken = json["access_token"]?.GetValue<string>(),
+            RefreshToken = json["refresh_token"]?.GetValue<string>(),
+            IdToken = json["id_token"]?.GetValue<string>()
         };
     }
 
@@ -208,14 +209,14 @@ public class OidcFlowIntegrationTest
 
         var response = await client.GetAsync("api/oidc/.well-known/openid-configuration");
 
-        var json = JObject.Parse(await response.Content.ReadAsStringAsync());
+        var json = JsonNode.Parse(await response.Content.ReadAsStringAsync());
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That(json["issuer"]!.Value<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/"));
-        Assert.That(json["jwks_uri"]!.Value<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/.well-known/jwks"));
-        Assert.That(json["authorization_endpoint"]!.Value<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/authorize"));
-        Assert.That(json["token_endpoint"]!.Value<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/token"));
-        Assert.That(json["end_session_endpoint"]!.Value<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/endsession"));
-        Assert.That(json["revocation_endpoint"]!.Value<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/revoke"));
+        Assert.That(json["issuer"]!.GetValue<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/"));
+        Assert.That(json["jwks_uri"]!.GetValue<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/.well-known/jwks"));
+        Assert.That(json["authorization_endpoint"]!.GetValue<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/authorize"));
+        Assert.That(json["token_endpoint"]!.GetValue<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/token"));
+        Assert.That(json["end_session_endpoint"]!.GetValue<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/endsession"));
+        Assert.That(json["revocation_endpoint"]!.GetValue<string>(), Is.EqualTo($"{MenschIdWebApplicationFactory.ApiBaseUrl}/api/oidc/revoke"));
     }
 
     [Test]
@@ -352,11 +353,11 @@ public class OidcFlowIntegrationTest
         var refreshedTokens = await ReadTokens(refreshResponse);
         var meAfterRefreshResponse = await GetWithBearer("api/profiles/me", refreshedTokens.AccessToken);
 
-        var meJson = JObject.Parse(await meResponse.Content.ReadAsStringAsync());
+        var meJson = JsonNode.Parse(await meResponse.Content.ReadAsStringAsync());
         Assert.That(tokens.AccessToken, Is.Not.Null.And.Not.Empty);
         Assert.That(tokens.RefreshToken, Is.Not.Null.And.Not.Empty);
         Assert.That(meResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That(meJson["id"]!.Value<string>(), Is.EqualTo("20000101-ACDEF"));
+        Assert.That(meJson["id"]!.GetValue<string>(), Is.EqualTo("20000101-ACDEF"));
         Assert.That(refreshResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(refreshedTokens.RefreshToken, Is.Not.EqualTo(tokens.RefreshToken));
         Assert.That(meAfterRefreshResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -418,7 +419,7 @@ public class OidcFlowIntegrationTest
         using var app = CreateClient();
         app.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
         var body = new TakeControlBody { Id = new MenschId("20000101-ACDEF"), OwnershipSecret = assignerControlledProfile.OwnershipSecret };
-        var bodyContent = new StringContent(JsonConvert.SerializeObject(body), Encoding.UTF8, "application/json");
+        var bodyContent = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
         var takeControlResponse = await app.PostAsync("api/profiles/take-control", bodyContent);
         var refreshResponse = await Refresh(tokens.RefreshToken);
@@ -541,11 +542,11 @@ public class OidcFlowIntegrationTest
         var byIdResponse = await GetWithBearer($"api/challenges/{ownChallenge.Id}", tokens.AccessToken);
         var searchResponse = await GetWithBearer("api/challenges?searchText=QW&count=10", tokens.AccessToken);
 
-        var byIdJson = JObject.Parse(await byIdResponse.Content.ReadAsStringAsync());
-        var searchJson = JArray.Parse(await searchResponse.Content.ReadAsStringAsync());
+        var byIdJson = JsonNode.Parse(await byIdResponse.Content.ReadAsStringAsync());
+        var searchJson = JsonNode.Parse(await searchResponse.Content.ReadAsStringAsync())!.AsArray();
         Assert.That(byIdResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That(byIdJson["challengeSecret"]!.Value<string>(), Is.EqualTo("MYSECRET"));
+        Assert.That(byIdJson["challengeSecret"]!.GetValue<string>(), Is.EqualTo("MYSECRET"));
         Assert.That(searchJson, Has.Count.EqualTo(1));
-        Assert.That(searchJson[0]!["challengeShortId"]!.Value<string>(), Is.EqualTo("QWERTY"));
+        Assert.That(searchJson[0]!["challengeShortId"]!.GetValue<string>(), Is.EqualTo("QWERTY"));
     }
 }

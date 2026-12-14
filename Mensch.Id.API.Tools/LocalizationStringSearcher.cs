@@ -3,16 +3,22 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Mensch.Id.API.Models;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
 namespace Mensch.Id.API.Tools
 {
     public class LocalizationStringSearcher
     {
+        private static readonly JsonSerializerOptions TranslationFileSerializerOptions = new()
+        {
+            WriteIndented = true,
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        };
         private readonly string FrontendDirectory = Path.Combine(Constants.GetRepositoryPath(), "mensch-id-frontend");
 
         [Test]
@@ -21,8 +27,8 @@ namespace Mensch.Id.API.Tools
             
             var localizationOutputFile = Path.Combine(FrontendDirectory, "src", "localComponents", "resources", "translation.en.json");
             var tsFiles = Directory.GetFiles(Path.Combine(FrontendDirectory, "src"), "*.ts?", SearchOption.AllDirectories);
-            var existingLocalizations = JObject.Parse(File.ReadAllText(localizationOutputFile));
-            var existingResourceIds = existingLocalizations.Properties().Select(x => x.Name);
+            var existingLocalizations = ReadJsonObject(localizationOutputFile);
+            var existingResourceIds = existingLocalizations.Select(x => x.Key);
             var enumResources = GetEnumResourceIds();
             var resourceIds = new List<string>(existingResourceIds.Concat(enumResources.Keys));
             foreach (var tsFile in tsFiles)
@@ -41,10 +47,10 @@ namespace Mensch.Id.API.Tools
                 }
             }
 
-            var resourceDictionary = new JObject();
+            var resourceDictionary = new JsonObject();
             foreach (var resourceId in resourceIds.Distinct().OrderBy(x => x))
             {
-                var existingValue = existingLocalizations[resourceId]?.Value<string>();
+                var existingValue = existingLocalizations[resourceId]?.GetValue<string>();
                 if(!string.IsNullOrEmpty(existingValue))
                     resourceDictionary[resourceId] = existingValue;
                 else if (enumResources.ContainsKey(resourceId))
@@ -55,7 +61,7 @@ namespace Mensch.Id.API.Tools
             }
 
             resourceDictionary = SortDictionary(resourceDictionary);
-            File.WriteAllText(localizationOutputFile, JsonConvert.SerializeObject(resourceDictionary, Formatting.Indented));
+            File.WriteAllText(localizationOutputFile, resourceDictionary.ToJsonString(TranslationFileSerializerOptions));
         }
 
         [Test]
@@ -71,17 +77,17 @@ namespace Mensch.Id.API.Tools
                 FrontendDirectory,
                 "src", "localComponents", "resources",
                 $"translation.{language}.json");
-            var primaryJObject = JObject.Parse(File.ReadAllText(primaryDictionaryFile));
-            var secondaryJObject = JObject.Parse(File.ReadAllText(secondaryDictionaryFile));
-            foreach (var resourceId in primaryJObject.Properties().Select(x => x.Name))
+            var primaryJsonObject = ReadJsonObject(primaryDictionaryFile);
+            var secondaryJsonObject = ReadJsonObject(secondaryDictionaryFile);
+            foreach (var resourceId in primaryJsonObject.Select(x => x.Key))
             {
-                if(secondaryJObject.ContainsKey(resourceId))
+                if(secondaryJsonObject.ContainsKey(resourceId))
                     continue;
-                secondaryJObject[resourceId] = "";
+                secondaryJsonObject[resourceId] = "";
             }
 
-            secondaryJObject = SortDictionary(secondaryJObject);
-            File.WriteAllText(secondaryDictionaryFile, JsonConvert.SerializeObject(secondaryJObject, Formatting.Indented));
+            secondaryJsonObject = SortDictionary(secondaryJsonObject);
+            File.WriteAllText(secondaryDictionaryFile, secondaryJsonObject.ToJsonString(TranslationFileSerializerOptions));
         }
 
         private static Dictionary<string,string> GetEnumResourceIds()
@@ -97,11 +103,19 @@ namespace Mensch.Id.API.Tools
             return enumResources;
         }
 
-        private JObject SortDictionary(
-            JObject jObject)
+        private static JsonObject ReadJsonObject(string filePath)
         {
-            var properties = jObject.Properties().OrderBy(x => x.Name);
-            return new JObject(properties);
+            var json = File.ReadAllText(filePath);
+            return JsonNode.Parse(json)!.AsObject();
+        }
+
+        private static JsonObject SortDictionary(
+            JsonObject jsonObject)
+        {
+            var sortedProperties = jsonObject
+                .OrderBy(x => x.Key)
+                .Select(x => KeyValuePair.Create(x.Key, x.Value?.DeepClone()));
+            return new JsonObject(sortedProperties);
         }
     }
 }

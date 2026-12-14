@@ -1,10 +1,10 @@
 using System;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Mensch.Id.API.Models.ExternalServices;
 
 public class ExternalServiceRegistrationResponse : ExternalServiceCredentials
 {
-    [JsonProperty("id")]
+    [JsonPropertyName("id")]
     public Guid Id { get; set; }
 }

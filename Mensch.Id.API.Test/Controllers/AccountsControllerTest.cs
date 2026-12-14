@@ -21,7 +21,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Newtonsoft.Json;
+using System.Text.Json;
 using NUnit.Framework;
 
 namespace Mensch.Id.API.Test.Controllers;
@@ -350,7 +350,7 @@ public class AccountsControllerTest
         var result = controller.GetLoginProviders();
 
         var viewModels = (List<LoginProviderViewModel>)((OkObjectResult)result).Value!;
-        var json = JsonConvert.SerializeObject(viewModels);
+        var json = JsonSerializer.Serialize(viewModels);
         Assert.That(viewModels.Select(x => x.Id.Value), Is.EqualTo(new[] { "google", "eidas" }));
         Assert.That(json, Does.Not.Contain(LoginProviderViewModelBuilderTest.ClientSecret));
         Assert.That(json, Does.Not.Contain(LoginProviderViewModelBuilderTest.ClientId));

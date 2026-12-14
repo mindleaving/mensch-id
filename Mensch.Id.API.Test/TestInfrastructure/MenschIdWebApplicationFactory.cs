@@ -35,8 +35,12 @@ public class MenschIdWebApplicationFactory : WebApplicationFactory<Program>
     public const string AppRedirectUri = "menschid://auth/callback";
     public const string AppPostLogoutRedirectUri = "menschid://auth/logout";
     public const string MongoServer = "localhost:27017";
+    public const string MongoUser = "dev";
+    public const string MongoCredentialFilePath = "/home/vscode/mongodb-dev-credential.txt";
+    private readonly string mongoPassword = File.ReadAllText(MongoCredentialFilePath);
+    private bool isTestDataDeleted;
     private readonly string fileStoreDirectory = Path.Combine(Path.GetTempPath(), "mensch-id-tests", Guid.NewGuid().ToString());
-    private readonly string databaseName = $"menschid-test-{Guid.NewGuid():N}";
+    public const string DatabaseName = "menschid-unittest";
 
     public InMemoryAccountStore AccountStore { get; } = new(TestKeys.CreateObscurer());
     public InMemoryIdStore IdStore { get; } = new();
@@ -66,10 +70,10 @@ public class MenschIdWebApplicationFactory : WebApplicationFactory<Program>
                     ["Authentication:OpenIdConnect:Providers:1:ClientId"] = "SecondClientId",
                     ["Authentication:OpenIdConnect:Providers:1:ClientSecret"] = "SecondClientSecretValue",
                     ["MongoDB:Server"] = MongoServer,
-                    ["MongoDB:User"] = "",
-                    ["MongoDB:Password"] = "",
+                    ["MongoDB:User"] = MongoUser,
+                    ["MongoDB:Password"] = mongoPassword,
                     ["MongoDB:ReplicaSetName"] = "",
-                    ["MongoDB:DatabaseName"] = databaseName,
+                    ["MongoDB:DatabaseName"] = DatabaseName,
                     ["Authentication:ApiBaseUrl"] = ApiBaseUrl,
                     ["OpenIddict:Clients:0:ClientId"] = AppClientId,
                     ["OpenIddict:Clients:0:DisplayName"] = "mensch.ID App",
@@ -156,8 +160,16 @@ public class MenschIdWebApplicationFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        var mongoClient = new MongoClient($"mongodb://{MongoServer}");
-        mongoClient.DropDatabase(databaseName);
+        if (!disposing || isTestDataDeleted)
+            return;
+        isTestDataDeleted = true;
+        var mongoSettings = new MongoClientSettings
+        {
+            Server = MongoServerAddress.Parse(MongoServer),
+            Credential = MongoCredential.CreateCredential("admin", MongoUser, mongoPassword)
+        };
+        using var mongoClient = new MongoClient(mongoSettings);
+        mongoClient.DropDatabase(DatabaseName);
         if (Directory.Exists(fileStoreDirectory))
             Directory.Delete(fileStoreDirectory, true);
     }

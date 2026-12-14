@@ -1,8 +1,7 @@
 using System.ComponentModel;
 using Mensch.Id.API.Models;
 using NUnit.Framework;
-using JsonConvert = Newtonsoft.Json.JsonConvert;
-using JsonSerializationException = Newtonsoft.Json.JsonSerializationException;
+using System.Text.Json;
 
 namespace Mensch.Id.API.Test.Models;
 
@@ -73,8 +72,8 @@ public class OwnershipSecretTest
     {
         var container = new OwnershipSecretContainer { Secret = new OwnershipSecret(ValidSecret) };
 
-        var json = JsonConvert.SerializeObject(container);
-        var deserialized = JsonConvert.DeserializeObject<OwnershipSecretContainer>(json);
+        var json = JsonSerializer.Serialize(container);
+        var deserialized = JsonSerializer.Deserialize<OwnershipSecretContainer>(json);
 
         Assert.That(json, Is.EqualTo($"{{\"Secret\":\"{ValidSecret}\"}}"));
         Assert.That(deserialized.Secret, Is.EqualTo(container.Secret));
@@ -84,8 +83,8 @@ public class OwnershipSecretTest
     public void JsonDeserializationRejectsInvalidValue()
     {
         Assert.That(
-            () => JsonConvert.DeserializeObject<OwnershipSecretContainer>("{\"Secret\":\"too-short\"}"),
-            Throws.InstanceOf<JsonSerializationException>());
+            () => JsonSerializer.Deserialize<OwnershipSecretContainer>("{\"Secret\":\"too-short\"}"),
+            Throws.InstanceOf<JsonException>());
     }
 
     [Test]

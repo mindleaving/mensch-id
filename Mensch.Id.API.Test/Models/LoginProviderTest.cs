@@ -5,7 +5,7 @@ using Mensch.Id.API.Storage;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
-using JsonConvert = Newtonsoft.Json.JsonConvert;
+using System.Text.Json;
 using NUnit.Framework;
 
 namespace Mensch.Id.API.Test.Models;
@@ -89,8 +89,8 @@ public class LoginProviderTest
     {
         var container = new LoginProviderContainer { LoginProvider = new LoginProvider("google") };
 
-        var json = JsonConvert.SerializeObject(container);
-        var deserialized = JsonConvert.DeserializeObject<LoginProviderContainer>(json);
+        var json = JsonSerializer.Serialize(container);
+        var deserialized = JsonSerializer.Deserialize<LoginProviderContainer>(json);
 
         Assert.That(json, Is.EqualTo("{\"LoginProvider\":\"google\"}"));
         Assert.That(deserialized.LoginProvider, Is.EqualTo(container.LoginProvider));
@@ -101,7 +101,7 @@ public class LoginProviderTest
     {
         const string Json = "{\"LoginProvider\":\"not-valid\"}";
 
-        Assert.That(() => JsonConvert.DeserializeObject<LoginProviderContainer>(Json), Throws.Exception);
+        Assert.That(() => JsonSerializer.Deserialize<LoginProviderContainer>(Json), Throws.Exception);
     }
 
     [Test]

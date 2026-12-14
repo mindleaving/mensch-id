@@ -12,9 +12,11 @@ namespace Mensch.Id.API
             {"nebulacube", @"/home/jan/git/mensch-id"},
             {"desktop-5ptb3ir", @"C:\Users\Jan\git\mensch-id"}
         };
+        public const string DevContainerRepositoryPath = "/workspaces/mensch-id";
+
         public static string GetRepositoryPath()
         {
-            return RepositoryPaths[Environment.MachineName.ToLowerInvariant()];
+            return RepositoryPaths.GetValueOrDefault(Environment.MachineName.ToLowerInvariant(), DevContainerRepositoryPath);
         }
     }
 }

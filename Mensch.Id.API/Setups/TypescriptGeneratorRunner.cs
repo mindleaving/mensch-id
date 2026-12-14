@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Mensch.Id.API.Models;
 using Mensch.Id.API.ViewModels;
 using TypescriptGenerator;
@@ -39,6 +41,8 @@ namespace Mensch.Id.API.Setups
                 .Exclude<OwnershipSecret>()
                 .Exclude<IId>()
                 .ReactDefaults()
+                .SetPropertyFormatter(FormatPropertyName)
+                .SetIgnoreAttributes([typeof(JsonIgnoreAttribute)])
                 .SetDefaultFilenameForEnums("enums.ts")
                 .ConfigureNamespace("Mensch.Id.API.Models", options => options.Translation = "Models")
                 .ConfigureNamespace("Mensch.Id.API.ViewModels", options =>
@@ -54,6 +58,12 @@ namespace Mensch.Id.API.Setups
                 .CustomizeType(x => x == typeof(DateTime), _ => "string")
                 .SetOutputDirectory(outputDirectory)
                 .Generate();
+        }
+
+        private static string FormatPropertyName(PropertyInfo property)
+        {
+            var jsonPropertyName = property.GetCustomAttribute<JsonPropertyNameAttribute>();
+            return jsonPropertyName?.Name ?? JsonNamingPolicy.CamelCase.ConvertName(property.Name);
         }
     }
 }

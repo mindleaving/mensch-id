@@ -21,12 +21,13 @@ using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using NUnit.Framework;
 
 namespace Mensch.Id.API.Test.Integration;
 
+[Category("IntegrationTest")]
 public class ServiceChallengeIntegrationTest
 {
     private const string Password = "Password123!";
@@ -262,8 +263,8 @@ public class ServiceChallengeIntegrationTest
     {
         var tokenResponse = await PostClientCredentialsTokenRequest(service);
         tokenResponse.EnsureSuccessStatusCode();
-        var tokenJson = JObject.Parse(await tokenResponse.Content.ReadAsStringAsync());
-        var accessToken = tokenJson["access_token"]!.Value<string>();
+        var tokenJson = JsonNode.Parse(await tokenResponse.Content.ReadAsStringAsync());
+        var accessToken = tokenJson["access_token"]!.GetValue<string>();
         var connection = new HubConnectionBuilder()
             .WithUrl(
                 $"{MenschIdWebApplicationFactory.ApiBaseUrl}{ServiceChallengeHub.Route}",
@@ -300,7 +301,7 @@ public class ServiceChallengeIntegrationTest
         var response = await PostChallengeRequest(service, state);
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<ServiceChallengeCreationResponse>(json);
+        return JsonSerializer.Deserialize<ServiceChallengeCreationResponse>(json, ApiJsonSerializerOptions.Default);
     }
 
     private async Task<HttpResponseMessage> PostChallengeRequest(
@@ -327,7 +328,7 @@ public class ServiceChallengeIntegrationTest
         var response = await PostResultRequest(service, challengeId);
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<ServiceChallengeResult>(json);
+        return JsonSerializer.Deserialize<ServiceChallengeResult>(json, ApiJsonSerializerOptions.Default);
     }
 
     private async Task<HttpResponseMessage> PostResultRequest(
@@ -398,7 +399,7 @@ public class ServiceChallengeIntegrationTest
 
     private static StringContent CreateJsonContent(object body)
     {
-        var json = JsonConvert.SerializeObject(body);
+        var json = JsonSerializer.Serialize(body);
         return new StringContent(json, Encoding.UTF8, "application/json");
     }
 }
