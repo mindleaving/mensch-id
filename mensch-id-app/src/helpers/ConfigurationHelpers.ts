@@ -1,6 +1,7 @@
 const DefaultApiBaseUrl = 'https://mensch.id';
 
 export const ApiBaseUrl = (process.env.EXPO_PUBLIC_API_URL ?? DefaultApiBaseUrl).replace(/\/+$/, '');
+export const WebsiteBaseUrl = (process.env.EXPO_PUBLIC_WEBSITE_URL ?? ApiBaseUrl).replace(/\/+$/, '');
 export const OidcIssuer = `${ApiBaseUrl}/api/oidc`;
 export const OidcClientId = 'mensch-id-app';
 export const IsCustomSchemeRedirectEnabled = process.env.EXPO_PUBLIC_OIDC_REDIRECT_MODE === 'customScheme';

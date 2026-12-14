@@ -3,6 +3,7 @@ using Mensch.Id.API.Models;
 using Mensch.Id.API.Models.ExternalServices;
 using Mensch.Id.API.Models.AccessControl;
 using Mensch.Id.API.Models.Shop;
+using Mensch.Id.API.Models.Signing;
 using Mensch.Id.API.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -73,6 +74,10 @@ namespace Mensch.Id.API.Setups
             services.AddScoped<IServiceChallengeStore, ServiceChallengeStore>();
             services.AddScoped<IStore<ServiceChallenge>>(provider => provider.GetRequiredService<IServiceChallengeStore>());
             services.AddScoped<IReadonlyStore<ServiceChallenge>>(provider => provider.GetRequiredService<IServiceChallengeStore>());
+            services.AddScoped<ISignatureRequestStore, SignatureRequestStore>();
+            services.AddScoped<IStore<SignatureRequest, Guid>>(provider => provider.GetRequiredService<ISignatureRequestStore>());
+            services.AddScoped<IReadonlyStore<SignatureRequest, Guid>>(provider => provider.GetRequiredService<ISignatureRequestStore>());
+            SetupTypeStores<SigningKey, Guid>(services);
             services.AddHostedService<MongoIndexInitializer>();
         }
 

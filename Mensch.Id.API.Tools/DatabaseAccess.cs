@@ -14,6 +14,7 @@ namespace Mensch.Id.API.Tools
         {
             var settings = new MongoClientSettings
             {
+                Server = new MongoServerAddress("mongodb", 27017),
                 Credential = MongoCredential.CreateCredential("admin", "dev", File.ReadAllText("/home/vscode/mongodb-dev-credential.txt"))
             };
             var mongoClient = new MongoClient(settings);

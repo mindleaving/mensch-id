@@ -93,5 +93,18 @@
   "ServiceChallenge_Done": "Done",
   "ServiceChallenge_CouldNotAnswer": "Could not send your answer. Please try again.",
   "ServiceChallenge_NoLongerAnswerable": "This request has already been answered or is no longer valid.",
-  "ServiceChallenge_PendingTitle": "Open requests"
+  "ServiceChallenge_PendingTitle": "Open requests",
+  "SignatureRequest_Title": "Signature request",
+  "SignatureRequest_AnonymousSubmitter": "Anonymous requester",
+  "SignatureRequest_Intro": "asks you to sign the following data:",
+  "SignatureRequest_Description": "Description",
+  "SignatureRequest_Filename": "Filename",
+  "SignatureRequest_MimeType": "MIME type",
+  "SignatureRequest_DataSize": "Size",
+  "SignatureRequest_ViewData": "View / download document",
+  "SignatureRequest_SlideToSign": "Slide to sign",
+  "SignatureRequest_NotFound": "Signature request not found.",
+  "SignatureRequest_CouldNotLoad": "Could not load the signature request.",
+  "SignatureRequest_Signed": "Signed",
+  "SignatureRequest_Rejected": "Signature request rejected"
 }

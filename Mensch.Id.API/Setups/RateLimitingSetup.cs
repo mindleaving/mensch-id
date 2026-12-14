@@ -14,6 +14,7 @@ namespace Mensch.Id.API.Setups;
 public class RateLimitingSetup : ISetup
 {
     public const string CredentialsPolicy = "credentials";
+    public const string SignatureUploadPolicy = "signature-upload";
     private const string UnknownClient = "unknown-client";
 
     public void Run(
@@ -29,6 +30,9 @@ public class RateLimitingSetup : ISetup
                 rateLimiterOptions.AddPolicy(
                     CredentialsPolicy,
                     httpContext => CreateCredentialsPartition(httpContext, configuration));
+                rateLimiterOptions.AddPolicy(
+                    SignatureUploadPolicy,
+                    httpContext => CreateSignatureUploadPartition(httpContext, configuration));
             });
     }
 
@@ -73,6 +77,23 @@ public class RateLimitingSetup : ISetup
                 AutoReplenishment = true,
                 Window = TimeSpan.FromSeconds(configuration.GetValue("RateLimiter:Credentials:WindowInSeconds", 60)),
                 PermitLimit = configuration.GetValue("RateLimiter:Credentials:PermitLimit", 10),
+                QueueLimit = 0,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+            });
+    }
+
+    private static RateLimitPartition<string> CreateSignatureUploadPartition(
+        HttpContext httpContext,
+        IConfiguration configuration)
+    {
+        var clientAddress = GetClientAddress(httpContext);
+        return RateLimitPartition.GetFixedWindowLimiter(
+            $"signature-upload:{clientAddress}",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                Window = TimeSpan.FromSeconds(configuration.GetValue("RateLimiter:SignatureUpload:WindowInSeconds", 60)),
+                PermitLimit = configuration.GetValue("RateLimiter:SignatureUpload:PermitLimit", 10),
                 QueueLimit = 0,
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst
             });

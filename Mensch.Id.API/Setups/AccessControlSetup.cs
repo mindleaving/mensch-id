@@ -88,7 +88,7 @@ public class AccessControlSetup : ISetup
             });
     }
 
-    private static string SelectScheme(HttpContext context)
+    public static string SelectScheme(HttpContext context)
     {
         var authorizationHeader = context.Request.Headers.Authorization.ToString();
         if (authorizationHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))

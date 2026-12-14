@@ -6,12 +6,18 @@ import EventsPage from "../pages/EventsPage";
 import PrivacyPage from "../pages/PrivacyPage";
 import RegisterExternalServicePage from "../pages/RegisterExternalServicePage";
 import SendChallengePage from "../pages/SendChallengePage";
+import RequestSignaturePage from "../pages/Signing/RequestSignaturePage";
+import SignatureRequestStatusPage from "../pages/Signing/SignatureRequestStatusPage";
+import VerifySignaturePage from "../pages/Signing/VerifySignaturePage";
 import TermsOfServicePage from "../pages/TermsOfServicePage";
 import VerifyExternalServiceEmailPage from "../pages/VerifyExternalServiceEmailPage";
 
 export const CommonRoutes = () => {
     const routes: RouteDefinition[] = [
         { path: '/challenge', element: <SendChallengePage /> },
+        { path: '/request-signature', element: <RequestSignaturePage /> },
+        { path: '/signature-requests/:requestId', element: <SignatureRequestStatusPage /> },
+        { path: '/verify-signature', element: <VerifySignaturePage /> },
         { path: '/privacy', element: <PrivacyPage /> },
         { path: '/terms-of-service', element: <TermsOfServicePage /> },
         { path: '/about', element: <AboutPage /> },

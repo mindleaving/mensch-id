@@ -1,4 +1,6 @@
-﻿using System.IO;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace Mensch.Id.API.Storage
@@ -15,5 +17,9 @@ namespace Mensch.Id.API.Storage
             Stream stream);
 
         void Delete(string documentId);
+
+        IEnumerable<string> ListIds(string prefix);
+
+        DateTime GetLastWriteTimeUtc(string documentId);
     }
 }

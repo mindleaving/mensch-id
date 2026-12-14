@@ -34,7 +34,8 @@ namespace Mensch.Id.API
                 new ViewModelSetup(),
                 new MiscSetup(),
                 new RateLimitingSetup(),
-                new ExternalServiceSetup()
+                new ExternalServiceSetup(),
+                new SigningSetup()
             };
             foreach (var setup in setups)
             {

@@ -1,4 +1,4 @@
-import { Models, System } from './models.d';
+import { Models } from './models.d';
 import * as Enums from './enums';
 
 export namespace ViewModels {
@@ -34,6 +34,15 @@ export namespace ViewModels {
         loginProviders: string[];
         verifications: Models.Verification[];
     }
+    interface PublicSigningKeyViewModel {
+        keyId: string;
+        personId: string;
+        status: Enums.SigningKeyStatus;
+        validSinceUtc: string;
+        validUntilUtc?: string | null;
+        algorithm: string;
+        publicKeyPem: string;
+    }
     interface ServiceChallengeViewModel {
         id: string;
         serviceDisplayName: string;
@@ -51,6 +60,19 @@ export namespace ViewModels {
         createdTimestamp?: string | null;
         lastActivityTimestamp?: string | null;
         isCurrent: boolean;
+    }
+    interface SignatureRequestViewModel {
+        id: string;
+        submitterName: string;
+        description: string;
+        filename: string;
+        mimeType: string;
+        sha512: string;
+        dataSize: number;
+        state: Enums.SignatureRequestState;
+        createdTimestamp: string;
+        expiresAt: string;
+        isViewable: boolean;
     }
     interface SignedAssignerControlledProfile extends Models.AssignerControlledProfile {
         timestamp: string;

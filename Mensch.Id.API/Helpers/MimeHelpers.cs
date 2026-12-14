@@ -19,6 +19,14 @@
                 case ".jpg":
                 case ".jpeg":
                     return "image/jpeg";
+                case ".png":
+                    return "image/png";
+                case ".gif":
+                    return "image/gif";
+                case ".webp":
+                    return "image/webp";
+                case ".md":
+                    return "text/markdown";
                 case ".xls":
                     return "application/vnd.ms-excel";
                 case ".xlsx":

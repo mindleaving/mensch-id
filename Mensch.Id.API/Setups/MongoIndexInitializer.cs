@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Mensch.Id.API.Models;
 using Mensch.Id.API.Models.AccessControl;
 using Mensch.Id.API.Models.ExternalServices;
+using Mensch.Id.API.Models.Signing;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
@@ -19,6 +20,9 @@ public class MongoIndexInitializer : IHostedService
     public const string ServiceChallengeExpiryIndexName = "ServiceChallengeExpiry";
     public const string WebSessionExpiryIndexName = "WebSessionExpiry";
     public const string UniqueEmailIndexName = "UniqueEmail";
+    public const string SignatureRequestExpiryIndexName = "SignatureRequestExpiry";
+    public const string UniqueActiveSigningKeyIndexName = "UniqueActiveSigningKey";
+    public static readonly TimeSpan SignatureRequestRetentionAfterExpiry = TimeSpan.FromDays(7);
     public static readonly TimeSpan ServiceChallengeRetentionAfterExpiry = TimeSpan.FromHours(1);
     private readonly IMongoDatabase database;
     private readonly ILogger<MongoIndexInitializer> logger;
@@ -38,6 +42,7 @@ public class MongoIndexInitializer : IHostedService
             await EnsureChallengeExpiryIndex(cancellationToken);
             await EnsureServiceChallengeExpiryIndex(cancellationToken);
             await EnsureWebSessionExpiryIndex(cancellationToken);
+            await EnsureSignatureRequestExpiryIndex(cancellationToken);
         }
         catch (MongoException exception)
         {
@@ -51,6 +56,42 @@ public class MongoIndexInitializer : IHostedService
         {
             logger.LogError(exception, "Could not create the unique index on account e-mails. Check for duplicate e-mail addresses");
         }
+        try
+        {
+            await EnsureUniqueActiveSigningKeyIndex(cancellationToken);
+        }
+        catch (MongoException exception)
+        {
+            logger.LogError(exception, "Could not create the unique index on active signing keys. Check for persons with multiple active keys");
+        }
+    }
+
+    private async Task EnsureSignatureRequestExpiryIndex(CancellationToken cancellationToken)
+    {
+        var collection = database.GetCollection<SignatureRequest>(nameof(SignatureRequest));
+        var indexKeys = Builders<SignatureRequest>.IndexKeys.Ascending(x => x.ExpiresAt);
+        var indexOptions = new CreateIndexOptions
+        {
+            Name = SignatureRequestExpiryIndexName,
+            ExpireAfter = SignatureRequestRetentionAfterExpiry
+        };
+        var indexModel = new CreateIndexModel<SignatureRequest>(indexKeys, indexOptions);
+        await collection.Indexes.CreateOneAsync(indexModel, cancellationToken: cancellationToken);
+    }
+
+    private async Task EnsureUniqueActiveSigningKeyIndex(CancellationToken cancellationToken)
+    {
+        var collection = database.GetCollection<BsonDocument>(nameof(SigningKey));
+        var indexKeys = Builders<BsonDocument>.IndexKeys.Ascending(nameof(SigningKey.PersonId));
+        var partialFilter = new BsonDocument(nameof(SigningKey.Status), SigningKeyStatus.Active.ToString());
+        var indexOptions = new CreateIndexOptions<BsonDocument>
+        {
+            Name = UniqueActiveSigningKeyIndexName,
+            Unique = true,
+            PartialFilterExpression = partialFilter
+        };
+        var indexModel = new CreateIndexModel<BsonDocument>(indexKeys, indexOptions);
+        await collection.Indexes.CreateOneAsync(indexModel, cancellationToken: cancellationToken);
     }
 
     private async Task EnsureUniqueEmailIndex(CancellationToken cancellationToken)

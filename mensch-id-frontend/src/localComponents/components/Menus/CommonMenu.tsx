@@ -22,6 +22,8 @@ export const CommonMenu = (props: CommonMenuProps) => {
             {!user 
             ? <NavDropdown.Item onClick={() => navigate("/request-assigner-account")}>{resolveText("Menu_BecomeAnAssigner")}</NavDropdown.Item> 
             : null}
+            <NavDropdown.Item onClick={() => navigate("/request-signature")}>{resolveText("Menu_RequestSignature")}</NavDropdown.Item>
+            <NavDropdown.Item onClick={() => navigate("/verify-signature")}>{resolveText("Menu_VerifySignature")}</NavDropdown.Item>
             <NavDropdown.Item onClick={() => navigate("/register-service")}>{resolveText("Menu_RegisterExternalService")}</NavDropdown.Item>
             <NavDropdown.Item onClick={() => navigate("/events")}>{resolveText("Events")}</NavDropdown.Item>
             <NavDropdown.Item onClick={() => navigate("/contact")}>{resolveText("Impressum")}</NavDropdown.Item>

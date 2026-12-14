@@ -9,7 +9,6 @@ services:
       - /home/jan/development/data:/data
       - /home/jan/development/dotnet/user-secrets/shehrd:/home/vscode/.microsoft/usersecrets
       - /home/jan/development/claude:/home/vscode/.claude
-    network_mode: service:mongodb
     depends_on:
       - mongodb
 

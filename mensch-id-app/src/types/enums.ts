@@ -198,6 +198,24 @@ export enum OrderDirection {
     Ascending = "Ascending",
     Descending = "Descending"
 }
+export enum SignatureRequestState {
+    Pending = "Pending",
+    Signed = "Signed",
+    Rejected = "Rejected"
+}
+export enum SignatureVerificationStatus {
+    Valid = "Valid",
+    InvalidToken = "InvalidToken",
+    UnknownKey = "UnknownKey",
+    InvalidSignature = "InvalidSignature",
+    HashMismatch = "HashMismatch",
+    OutsideKeyValidity = "OutsideKeyValidity"
+}
+export enum SigningKeyStatus {
+    Active = "Active",
+    Archived = "Archived",
+    Compromised = "Compromised"
+}
 export enum Currency {
     EUR = "EUR"
 }

@@ -15,7 +15,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-using MongoDB.Driver;
 
 namespace Mensch.Id.API.Test.TestInfrastructure;
 
@@ -34,11 +33,12 @@ public class MenschIdWebApplicationFactory : WebApplicationFactory<Program>
     public const string AppClientId = "mensch-id-app";
     public const string AppRedirectUri = "menschid://auth/callback";
     public const string AppPostLogoutRedirectUri = "menschid://auth/logout";
-    public const string MongoServer = "localhost:27017";
+    public const string MongoServer = "mongodb:27017";
     public const string MongoUser = "dev";
     public const string MongoCredentialFilePath = "/home/vscode/mongodb-dev-credential.txt";
-    private readonly string mongoPassword = File.ReadAllText(MongoCredentialFilePath);
+    private readonly string mongoPassword = TestDatabase.ReadPassword();
     private bool isTestDataDeleted;
+    public string FileStoreDirectory => fileStoreDirectory;
     private readonly string fileStoreDirectory = Path.Combine(Path.GetTempPath(), "mensch-id-tests", Guid.NewGuid().ToString());
     public const string DatabaseName = "menschid-unittest";
 
@@ -86,7 +86,9 @@ public class MenschIdWebApplicationFactory : WebApplicationFactory<Program>
                     ["Email:WebsiteBaseUrl"] = WebsiteBaseUrl,
                     ["Email:UseDummySender"] = "true",
                     ["RateLimiter:TokenLimit"] = "10000",
-                    ["RateLimiter:TokensPerPeriod"] = "10000"
+                    ["RateLimiter:TokensPerPeriod"] = "10000",
+                    ["RateLimiter:SignatureUpload:PermitLimit"] = "10000",
+                    ["Signing:PrivateKeyEncryptionKey"] = SigningTestHelpers.EncryptionKeyBase64
                 };
                 configurationBuilder.AddInMemoryCollection(settings);
             });
@@ -163,13 +165,7 @@ public class MenschIdWebApplicationFactory : WebApplicationFactory<Program>
         if (!disposing || isTestDataDeleted)
             return;
         isTestDataDeleted = true;
-        var mongoSettings = new MongoClientSettings
-        {
-            Server = MongoServerAddress.Parse(MongoServer),
-            Credential = MongoCredential.CreateCredential("admin", MongoUser, mongoPassword)
-        };
-        using var mongoClient = new MongoClient(mongoSettings);
-        mongoClient.DropDatabase(DatabaseName);
+        TestDatabase.DeleteAllDocuments();
         if (Directory.Exists(fileStoreDirectory))
             Directory.Delete(fileStoreDirectory, true);
     }

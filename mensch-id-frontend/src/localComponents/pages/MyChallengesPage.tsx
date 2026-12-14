@@ -9,6 +9,7 @@ import { DeleteButton } from '../../sharedCommonComponents/components/DeleteButo
 import { Autocomplete } from '../../sharedCommonComponents/components/Autocompletes/Autocomplete';
 import { AutocompleteRunner } from '../../sharedCommonComponents/helpers/AutocompleteRunner';
 import { ChallengeReceiverCard } from '../components/ChallengeReceiverCard';
+import { PendingSignatureRequests } from '../components/Signing/PendingSignatureRequests';
 import { showErrorAlert, showSuccessAlert } from '../../sharedCommonComponents/helpers/AlertHelpers';
 
 interface MyChallengesPageProps {}
@@ -34,6 +35,9 @@ export const MyChallengesPage = (props: MyChallengesPageProps) => {
     return (
         <>
             <h1>{resolveText("MyChallenges")}</h1>
+            <h3 className='mt-3'>{resolveText("SignatureRequests")}</h3>
+            <PendingSignatureRequests />
+            <h3 className='mt-4'>{resolveText("Challenges")}</h3>
             <FormGroup className='my-3'>
                 <FormLabel>{resolveText("Search")}</FormLabel>
                 <Autocomplete
@@ -66,4 +70,4 @@ export const MyChallengesPage = (props: MyChallengesPageProps) => {
     );
 
 }
-export default MyChallengesPage;
+export default MyChallengesPage;

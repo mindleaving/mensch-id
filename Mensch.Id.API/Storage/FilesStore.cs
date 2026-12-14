@@ -1,4 +1,7 @@
-﻿using System.IO;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Security;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -41,6 +44,22 @@ namespace Mensch.Id.API.Storage
         {
             var filePath = GetFilePath(documentId);
             File.Delete(filePath);
+        }
+
+        public IEnumerable<string> ListIds(string prefix)
+        {
+            if (!Regex.IsMatch(prefix, "^[a-zA-Z0-9-_]*$"))
+                throw new SecurityException("The provided prefix is in an invalid format and may be vulnerable to path traversal");
+            return Directory
+                .EnumerateFiles(directory, prefix + "*")
+                .Select(Path.GetFileName)
+                .ToList();
+        }
+
+        public DateTime GetLastWriteTimeUtc(string documentId)
+        {
+            var filePath = GetFilePath(documentId);
+            return File.GetLastWriteTimeUtc(filePath);
         }
 
         private string GetFilePath(string documentId)

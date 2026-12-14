@@ -56,6 +56,7 @@ namespace Mensch.Id.API.Setups
                 .CustomizeType(x => x == typeof(MenschId) || x == typeof(MenschId?), _ => "string")
                 .CustomizeType(x => x == typeof(OwnershipSecret) || x == typeof(OwnershipSecret?), _ => "string")
                 .CustomizeType(x => x == typeof(DateTime), _ => "string")
+                .CustomizeType(x => x == typeof(byte[]), _ => "string")
                 .SetOutputDirectory(outputDirectory)
                 .Generate();
         }

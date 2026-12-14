@@ -22,6 +22,9 @@ namespace Mensch.Id.API.Models.AccessControl
         public Language PreferedLanguage { get; set; } = Language.en;
     }
 
+    [JsonDerivedType(typeof(ExternalAccount))]
+    [JsonDerivedType(typeof(LocalAnonymousAccount))]
+    [JsonDerivedType(typeof(LocalAccount))]
     public abstract class PersonAccount : Account
     {
         public string PersonId { get; set; }

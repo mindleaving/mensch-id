@@ -4,6 +4,8 @@ using TypescriptGenerator.Attributes;
 
 namespace Mensch.Id.API.Models.AccessControl
 {
+    [JsonDerivedType(typeof(AssignerAccount))]
+    [JsonDerivedType(typeof(AdminAccount))]
     public abstract class ProfessionalAccount : Account, IAccountWithPassword
     {
         public string Username { get; set; }

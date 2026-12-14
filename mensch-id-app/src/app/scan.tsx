@@ -11,6 +11,7 @@ import { ChallengeSecretView } from '../components/ChallengeSecretView';
 import { StatusScreen } from '../components/StatusScreen';
 import { parseChallengeQrCode } from '../helpers/ChallengeHelpers';
 import { buildServiceChallengeRoute, parseServiceChallengeLink } from '../helpers/ServiceChallengeHelpers';
+import { buildSignatureRequestRoute, parseSignatureRequestLink } from '../helpers/SignatureRequestHelpers';
 import { useThemeColors } from '../hooks/useThemeColors';
 import { CommonStyles, Spacing } from '../styles/Theme';
 import { Models } from '../types/models';
@@ -50,6 +51,12 @@ const ScanScreen = () => {
         if(serviceChallengeId) {
             isHandlingScan.current = true;
             router.replace(buildServiceChallengeRoute(serviceChallengeId));
+            return;
+        }
+        const signatureRequestId = parseSignatureRequestLink(result.data);
+        if(signatureRequestId) {
+            isHandlingScan.current = true;
+            router.replace(buildSignatureRequestRoute(signatureRequestId));
             return;
         }
         const challengeId = parseChallengeQrCode(result.data);

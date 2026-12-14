@@ -7,6 +7,7 @@ import MyChallengesPage from "../pages/MyChallengesPage";
 import NewProfilePage from "../pages/NewProfilePage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ProfilePage from "../pages/ProfilePage";
+import SignSignatureRequestPage from "../pages/Signing/SignSignatureRequestPage";
 import AccountManagementPage from "../pages/UserManagement/AccountManagementPage";
 import LinkAccountPage from "../pages/UserManagement/LinkAccountPage";
 import LinkAccountRedirectPage from "../pages/UserManagement/LinkAccountRedirectPage";
@@ -27,6 +28,7 @@ export const NormalUserRoutes = (props: NormalUserRoutesProps) => {
         { path: '/me', element: <ProfilePage setUserViewModel={setUserViewModel} /> },
         { path: '/new-profile', element: <NewProfilePage /> },
         { path: '/challenges', element: <MyChallengesPage /> },
+        { path: '/sign/:requestId', element: <SignSignatureRequestPage /> },
         { path: '/accounts', element: <AccountManagementPage /> },
         ...CommonRoutes(),
         { path: '/', element: <HomePage isLoggedIn={true} /> },
