@@ -106,5 +106,7 @@
   "SignatureRequest_NotFound": "Signature request not found.",
   "SignatureRequest_CouldNotLoad": "Could not load the signature request.",
   "SignatureRequest_Signed": "Signed",
-  "SignatureRequest_Rejected": "Signature request rejected"
+  "SignatureRequest_Rejected": "Signature request rejected",
+  "SignatureRequest_PendingTitle": "Signature requests",
+  "SignatureRequest_ExpiresAt": "Expires {{time}}"
 }

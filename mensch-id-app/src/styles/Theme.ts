@@ -39,6 +39,10 @@ export const CommonStyles = StyleSheet.create({
         flex: 1,
         padding: Spacing.medium
     },
+    scrollContent: {
+        flexGrow: 1,
+        padding: Spacing.medium
+    },
     centered: {
         alignItems: 'center',
         justifyContent: 'center'

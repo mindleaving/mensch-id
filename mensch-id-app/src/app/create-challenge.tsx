@@ -46,7 +46,7 @@ const CreateChallengeScreen = () => {
 
     if(challenge) {
         return (
-            <ScrollView contentContainerStyle={[ CommonStyles.screen, CommonStyles.centered, { gap: Spacing.large } ]}>
+            <ScrollView contentContainerStyle={[ CommonStyles.scrollContent, CommonStyles.centered, { gap: Spacing.large } ]}>
                 <CreatedChallengeView challenge={challenge} />
                 <AppButton title={t('NewChallenge')} icon="refresh" variant="outline" onPress={startOver} />
             </ScrollView>
@@ -57,7 +57,7 @@ const CreateChallengeScreen = () => {
             <ScrollView
                 keyboardShouldPersistTaps="handled"
                 automaticallyAdjustKeyboardInsets
-                contentContainerStyle={[ CommonStyles.screen, { gap: Spacing.large, flexGrow: 1, paddingTop: Spacing.large } ]}
+                contentContainerStyle={[ CommonStyles.scrollContent, { gap: Spacing.large, paddingTop: Spacing.large } ]}
             >
                 <View style={{ alignItems: 'center' }}>
                     <Text nativeID="mensch-id-label" style={[ CommonStyles.label, { color: colors.text } ]}>{t('CreateChallenge_MenschId')}</Text>

@@ -32,7 +32,7 @@ export const parseSignatureRequestPath = (path: string): string | undefined => {
     return isValidSignatureRequestId(match[1]) ? match[1] : undefined;
 };
 
-export const buildSignatureRequestRoute = (requestId: string): string => {
+export const buildSignatureRequestRoute = (requestId: string): `${typeof SignatureRequestRoute}?id=${string}` => {
     return `${SignatureRequestRoute}?id=${requestId}`;
 };
 
@@ -59,4 +59,8 @@ export const formatDataSize = (sizeInBytes: number): string => {
         return `${(sizeInBytes / 1024).toFixed(1)} KB`;
     }
     return `${(sizeInBytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+export const formatExpiryTime = (expiresAt: string): string => {
+    return new Date(expiresAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
 };

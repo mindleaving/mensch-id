@@ -106,5 +106,7 @@
   "SignatureRequest_NotFound": "Signaturanfrage nicht gefunden.",
   "SignatureRequest_CouldNotLoad": "Die Signaturanfrage konnte nicht geladen werden.",
   "SignatureRequest_Signed": "Unterschrieben",
-  "SignatureRequest_Rejected": "Signaturanfrage abgelehnt"
+  "SignatureRequest_Rejected": "Signaturanfrage abgelehnt",
+  "SignatureRequest_PendingTitle": "Unterschriftsanfragen",
+  "SignatureRequest_ExpiresAt": "Läuft ab {{time}}"
 }

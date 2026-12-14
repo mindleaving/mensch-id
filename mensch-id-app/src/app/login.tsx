@@ -45,7 +45,7 @@ const LoginScreen = () => {
 
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-            <ScrollView contentContainerStyle={[ CommonStyles.screen, CommonStyles.centered, { gap: Spacing.large } ]}>
+            <ScrollView contentContainerStyle={[ CommonStyles.scrollContent, CommonStyles.centered, { gap: Spacing.large } ]}>
                 <Image
                     source={require('../../assets/icon.png')}
                     style={{ width: 120, height: 120, borderRadius: 24 }}

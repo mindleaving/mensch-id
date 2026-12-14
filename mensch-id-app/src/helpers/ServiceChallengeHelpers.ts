@@ -29,7 +29,7 @@ export const parseServiceChallengePath = (path: string): string | undefined => {
     return isValidServiceChallengeId(match[1]) ? match[1] : undefined;
 };
 
-export const buildServiceChallengeRoute = (challengeId: string): string => {
+export const buildServiceChallengeRoute = (challengeId: string): `${typeof ServiceChallengeRoute}?id=${string}` => {
     return `${ServiceChallengeRoute}?id=${challengeId}`;
 };
 

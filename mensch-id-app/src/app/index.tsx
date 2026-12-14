@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import { ChallengeFinder } from '../components/ChallengeFinder';
 import { HeaderMenu } from '../components/HeaderMenu';
+import { PendingSignatureRequests } from '../components/PendingSignatureRequests';
 import { useMyProfile } from '../hooks/useMyProfile';
 import { useThemeColors } from '../hooks/useThemeColors';
 import { CommonStyles, Spacing } from '../styles/Theme';
@@ -38,7 +39,7 @@ const HomeScreen = () => {
             />
             <ScrollView
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={[ CommonStyles.screen, { gap: Spacing.large } ]}
+                contentContainerStyle={[ CommonStyles.scrollContent, { gap: Spacing.large } ]}
             >
                 <View style={{ alignItems: 'center', minHeight: 48, justifyContent: 'center' }}>
                     {profile.status === 'loading' ? <ActivityIndicator color={colors.primary} /> : null}
@@ -52,6 +53,7 @@ const HomeScreen = () => {
                     ? <Text style={[ CommonStyles.instruction, { color: colors.danger } ]}>{t('Profile_CouldNotLoad')}</Text>
                     : null}
                 </View>
+                <PendingSignatureRequests />
                 <ChallengeFinder
                     searchChallenges={searchChallenges}
                     onScanPressed={() => router.push('/scan')}

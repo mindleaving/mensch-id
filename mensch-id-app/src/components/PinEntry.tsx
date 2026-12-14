@@ -43,7 +43,7 @@ export const PinEntry = (props: PinEntryProps) => {
     };
 
     return (
-        <ScrollView contentContainerStyle={[ CommonStyles.screen, CommonStyles.centered, { gap: Spacing.large, flexGrow: 1 } ]}>
+        <ScrollView contentContainerStyle={[ CommonStyles.scrollContent, CommonStyles.centered, { gap: Spacing.large } ]}>
             <View style={{ gap: Spacing.small, alignItems: 'center' }}>
                 <Text style={[ CommonStyles.title, { color: colors.text } ]}>{props.title}</Text>
                 {props.description

@@ -2,6 +2,7 @@ import { Linking, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from './AppButton';
 import { ChallengeAnswerControls } from './ChallengeAnswerControls';
+import { DetailField } from './DetailField';
 import { buildSignatureRequestWebsiteUrl, formatDataSize } from '../helpers/SignatureRequestHelpers';
 import { useThemeColors } from '../hooks/useThemeColors';
 import { CommonStyles, Spacing } from '../styles/Theme';
@@ -24,7 +25,6 @@ export const SignatureRequestView = (props: SignatureRequestViewProps) => {
     } = props;
     const { t } = useTranslation();
     const colors = useThemeColors();
-    const labelStyle = [ CommonStyles.label, { color: colors.mutedText, textAlign: 'left' as const } ];
     const valueStyle = { color: colors.text, fontSize: 16 };
 
     return (
@@ -35,27 +35,28 @@ export const SignatureRequestView = (props: SignatureRequestViewProps) => {
                 </Text>
                 <Text style={[ CommonStyles.instruction, { color: colors.mutedText } ]}>{t('SignatureRequest_Intro')}</Text>
             </View>
-            <View style={{ backgroundColor: colors.surface, borderRadius: 8, padding: Spacing.medium, gap: Spacing.small }}>
-                <Text style={labelStyle}>{t('SignatureRequest_Description')}</Text>
-                <Text testID="signature-request-description" style={valueStyle}>{request.description}</Text>
+            <View style={{ backgroundColor: colors.surface, borderRadius: 8, padding: Spacing.medium, gap: Spacing.medium }}>
+                <DetailField label={t('SignatureRequest_Description')}>
+                    <Text testID="signature-request-description" style={valueStyle}>{request.description}</Text>
+                </DetailField>
                 {request.filename
-                ? <>
-                    <Text style={labelStyle}>{t('SignatureRequest_Filename')}</Text>
+                ? <DetailField label={t('SignatureRequest_Filename')}>
                     <Text style={valueStyle}>{request.filename}</Text>
-                </>
+                </DetailField>
                 : null}
                 {request.mimeType
-                ? <>
-                    <Text style={labelStyle}>{t('SignatureRequest_MimeType')}</Text>
+                ? <DetailField label={t('SignatureRequest_MimeType')}>
                     <Text style={valueStyle}>{request.mimeType}</Text>
-                </>
+                </DetailField>
                 : null}
-                <Text style={labelStyle}>{t('SignatureRequest_DataSize')}</Text>
-                <Text style={valueStyle}>{formatDataSize(request.dataSize)}</Text>
-                <Text style={labelStyle}>SHA512</Text>
-                <Text testID="signature-request-sha512" selectable style={{ color: colors.text, fontFamily: 'monospace', fontSize: 12 }}>
-                    {request.sha512}
-                </Text>
+                <DetailField label={t('SignatureRequest_DataSize')}>
+                    <Text style={valueStyle}>{formatDataSize(request.dataSize)}</Text>
+                </DetailField>
+                <DetailField label="SHA512">
+                    <Text testID="signature-request-sha512" selectable style={{ color: colors.text, fontFamily: 'monospace', fontSize: 12 }}>
+                        {request.sha512}
+                    </Text>
+                </DetailField>
             </View>
             <AppButton
                 testID="signature-request-view-data"

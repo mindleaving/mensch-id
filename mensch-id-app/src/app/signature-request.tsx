@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError } from '../communication/ApiClient';
 import { AppButton } from '../components/AppButton';
@@ -15,6 +16,7 @@ import { ViewModels } from '../types/viewModels';
 const SignatureRequestScreen = () => {
 
     const { t } = useTranslation();
+    const insets = useSafeAreaInsets();
     const colors = useThemeColors();
     const router = useRouter();
     const auth = useAuth();
@@ -70,14 +72,14 @@ const SignatureRequestScreen = () => {
 
     if(isLoading) {
         return (
-            <ScrollView contentContainerStyle={[ CommonStyles.screen, CommonStyles.centered ]}>
+            <ScrollView contentContainerStyle={[ CommonStyles.scrollContent, CommonStyles.centered ]}>
                 <ActivityIndicator size="large" color={colors.primary} />
             </ScrollView>
         );
     }
     if(answer) {
         return (
-            <ScrollView contentContainerStyle={[ CommonStyles.screen, CommonStyles.centered, { gap: Spacing.large } ]}>
+            <ScrollView contentContainerStyle={[ CommonStyles.scrollContent, CommonStyles.centered, { gap: Spacing.large } ]}>
                 <Text testID="signature-request-result" style={[ CommonStyles.title, { color: colors.text } ]}>
                     {t(answer === SignatureRequestState.Signed ? 'SignatureRequest_Signed' : 'SignatureRequest_Rejected')}
                 </Text>
@@ -86,7 +88,7 @@ const SignatureRequestScreen = () => {
         );
     }
     return (
-        <ScrollView contentContainerStyle={[ CommonStyles.screen, { gap: Spacing.large } ]}>
+        <ScrollView contentContainerStyle={[ CommonStyles.scrollContent, { gap: Spacing.large, paddingBottom: insets.bottom + Spacing.large * 2 } ]}>
             {request
             ? <SignatureRequestView
                 request={request}

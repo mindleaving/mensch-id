@@ -38,7 +38,7 @@ const SettingsScreen = () => {
         return <ChangePinFlow onFinished={finishPinChange} />;
     }
     return (
-        <ScrollView contentContainerStyle={[ CommonStyles.screen, { gap: Spacing.large } ]}>
+        <ScrollView contentContainerStyle={[ CommonStyles.scrollContent, { gap: Spacing.large } ]}>
             <View style={[ CommonStyles.notice, { backgroundColor: colors.surface, gap: Spacing.small } ]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.medium }}>
                     <Text nativeID="biometrics-label" style={{ fontSize: 16, fontWeight: '600', color: colors.text, flexShrink: 1 }}>

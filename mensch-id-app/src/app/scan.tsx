@@ -106,7 +106,7 @@ const ScanScreen = () => {
         );
     }
     return (
-        <ScrollView contentContainerStyle={[ CommonStyles.screen, CommonStyles.centered, { gap: Spacing.large } ]}>
+        <ScrollView contentContainerStyle={[ CommonStyles.scrollContent, CommonStyles.centered, { gap: Spacing.large } ]}>
             {isLoading ? <ActivityIndicator size="large" color={colors.primary} /> : null}
             {challenge ? <ChallengeSecretView challenge={challenge} /> : null}
             {errorMessage
